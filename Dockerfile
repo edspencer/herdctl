@@ -16,8 +16,20 @@ RUN apt-get update && apt-get install -y \
     && apt-get update && apt-get install -y gh \
     && rm -rf /var/lib/apt/lists/*
 
-# Install Claude CLI and Agent SDK globally
-RUN npm install -g @anthropic-ai/claude-code @anthropic-ai/claude-agent-sdk
+# Install Claude CLI and Agent SDK globally, pinned.
+#
+# Pinned rather than "latest" on purpose: this image is only rebuilt when this
+# file changes (see .github/workflows/docker.yml), and the build reuses cached
+# layers, so an unpinned install froze at whatever was current on the last
+# Dockerfile edit (Claude Code 2.1.47 for most of 2026). The API gates new
+# models on the Claude Code version, so a stale image silently can't run them.
+# Bump these together with the `@anthropic-ai/claude-agent-sdk` range in
+# packages/core/package.json — SDK 0.3.N bundles Claude Code 2.1.N.
+ARG CLAUDE_CODE_VERSION=2.1.352
+ARG CLAUDE_AGENT_SDK_VERSION=0.3.352
+RUN npm install -g \
+    @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
+    @anthropic-ai/claude-agent-sdk@${CLAUDE_AGENT_SDK_VERSION}
 
 # Copy SDK wrapper script for Docker SDK runtime
 COPY packages/core/src/runner/runtime/docker-sdk-wrapper.js /usr/local/lib/docker-sdk-wrapper.js
