@@ -25,8 +25,8 @@ RUN apt-get update && apt-get install -y \
 # models on the Claude Code version, so a stale image silently can't run them.
 # Bump these together with the `@anthropic-ai/claude-agent-sdk` range in
 # packages/core/package.json — SDK 0.3.N bundles Claude Code 2.1.N.
-ARG CLAUDE_CODE_VERSION=2.1.352
-ARG CLAUDE_AGENT_SDK_VERSION=0.3.352
+ARG CLAUDE_CODE_VERSION=2.1.357
+ARG CLAUDE_AGENT_SDK_VERSION=0.3.357
 RUN npm install -g \
     @anthropic-ai/claude-code@${CLAUDE_CODE_VERSION} \
     @anthropic-ai/claude-agent-sdk@${CLAUDE_AGENT_SDK_VERSION}
